@@ -197,7 +197,7 @@ void loop() {
     //Serial.print("Detected movement: ");
     //Serial.println(detectedMovement);
 
-    //mouse control
+    //mouse control12345
 
  switch (detectedMovement) {
 
