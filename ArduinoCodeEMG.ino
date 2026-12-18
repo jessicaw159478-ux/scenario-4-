@@ -149,13 +149,13 @@ void loop() {
   windowIndex++;
 
   if (windowIndex == 3) {
-    // Threshold comparison and matching 4 movements one by one
+    // Threshold comparison and matching movements one by one
     float featureMean[numChannels];
     float minDifference = 1e9;
     int detectedMovement = -1;
 
     for (int i = 0; i < numMovements; i++) {
-      // checking 5 muscles one by one
+      // checking each channel
       bool activate = true;
       bool hasActiveChannel = false;
 
