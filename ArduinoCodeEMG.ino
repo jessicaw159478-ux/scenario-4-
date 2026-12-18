@@ -16,25 +16,25 @@ const bool liveMouse = true;
 bool nowPattern[numMovements][numChannels];
 bool activationPattern[numMovements][numChannels];
 
-//vertical movement of the mouse, define boolean
 
 const int moveSpeed = 10;
 
 void setup() {
-  //Calibration
+  //Calibration at the beginning, can adapt different users that might have different EMG signals
   Serial.begin(115200);
   if (liveMouse) Mouse.begin();
-//make sure the serial port is activated (data can be transfer between arduino and laptop)
+//make sure the serial port is activated, so output can be used for potential debug
   while(!Serial){};
+// time for user's reaction
   delay(10000);
+// collect the EMG signal of relaxation
   Serial.println("Please relax your muscles.");
   delay(7000);
-  Serial.println("Recording resting EMG...");
-unsigned long startTimeA = millis();
-
+  Serial.println("Now, recording resting EMG");
+  unsigned long startTimeA = millis();
   unsigned long sum[numChannels]={0};
   unsigned long count = 0;
-
+// calculate the mean of relaxation EMG
   while(millis() - startTimeA < 5000) {
     for(int i=0; i<numChannels; i++){
       sum[i] += analogRead(emgPins[i]);
@@ -48,7 +48,7 @@ unsigned long startTimeA = millis();
   Serial.println("resting mode calibration finished.");
 
   delay(2000);
-
+// collect the EMG signals for different movements
   for (int movement = 0; movement < numMovements; movement++){
     Serial.print("Prepare to perform: ");
     Serial.println(movementNames[movement]);
@@ -63,7 +63,7 @@ unsigned long startTimeA = millis();
     unsigned long sumMovement[numChannels] = {0};
     unsigned long countM = 0;
     unsigned long start = millis();
-
+// calculate their mean 
     while(millis() - start < 4000){
       for(int a=0; a<numChannels; a++){
         sumMovement[a] += analogRead(emgPins[a]);
@@ -85,7 +85,7 @@ unsigned long startTimeA = millis();
   }
 for (int i = 0; i < numMovements; i++) {
   for (int j = 0; j < numChannels; j++) {
-
+// data used to debug and checking
     Serial.print("Movement: ");
     Serial.print(i);
 
@@ -110,7 +110,7 @@ for (int i = 0; i < numMovements; i++) {
 
 
 void loop() {
-  // movement detection
+  // movement detection and mouse manipulation
   static float windowHistory[3][numChannels];
   static int windowIndex = 0;
   float currentMean[numChannels];
@@ -149,8 +149,7 @@ void loop() {
   windowIndex++;
 
   if (windowIndex == 3) {
-    // Threshold comparison
-    // matching 4 movements one by one
+    // Threshold comparison and matching 4 movements one by one
     float featureMean[numChannels];
     float minDifference = 1e9;
     int detectedMovement = -1;
@@ -185,20 +184,14 @@ void loop() {
           activate = false;
           }
       }
-    // Movement recognition
-
-    // Reset windowIndex
+    // Movement evaluation and recognition
      }
     if (activate && hasActiveChannel && totalDifference < minDifference&&totalDifference < restDifference) {
        minDifference = totalDifference;
       detectedMovement = i;
      }
     }
-    //Serial.print("Detected movement: ");
-    //Serial.println(detectedMovement);
-
-    //mouse control12345
-
+    //mouse control
  switch (detectedMovement) {
 
   case 0:
@@ -214,6 +207,7 @@ void loop() {
   case -1:
     break;
  }
+// reset the window index
     windowIndex = 0;
   }
 }
